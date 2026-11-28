@@ -61,9 +61,9 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/health", "/api/v1/health/**").permitAll()
-                .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
-                .requestMatchers("/api/v1/auth/oauth2/**", "/oauth2/**", "/login/oauth2/**").permitAll()
+                .requestMatchers("/api/v1/health", "/api/v1/health/**", "/health", "/health/**").permitAll()
+                .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/auth/register", "/auth/login").permitAll()
+                .requestMatchers("/api/v1/auth/oauth2/**", "/auth/oauth2/**", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

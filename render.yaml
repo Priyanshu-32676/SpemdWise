@@ -3,7 +3,7 @@
 # ==============================================================================
 services:
   - type: web
-    name: spendwise-backend
+    name: spemdwise-backend
     runtime: docker
     dockerfilePath: backend/Dockerfile
     dockerContext: backend

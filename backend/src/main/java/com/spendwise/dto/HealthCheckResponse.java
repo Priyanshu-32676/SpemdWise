@@ -19,5 +19,7 @@ public class HealthCheckResponse {
     private String application;
     private String version;
     private String environment;
+    private String database;
+    private String databaseMessage;
     private Instant serverTime;
 }

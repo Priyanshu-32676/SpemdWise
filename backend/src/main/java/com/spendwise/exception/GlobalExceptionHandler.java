@@ -127,11 +127,20 @@ public class GlobalExceptionHandler {
 
         log.error("Unhandled exception on [{}]: {}", request.getRequestURI(), ex.getMessage(), ex);
 
+        String message = "An unexpected error occurred. Please try again later.";
+        Throwable root = ex;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        if (root.getMessage() != null && !root.getMessage().isBlank()) {
+            message = root.getMessage();
+        }
+
         ErrorResponse response = ErrorResponse.builder()
                 .timestamp(Instant.now())
                 .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
                 .error("Internal Server Error")
-                .message("An unexpected error occurred. Please try again later.")
+                .message(message)
                 .path(request.getRequestURI())
                 .build();
 

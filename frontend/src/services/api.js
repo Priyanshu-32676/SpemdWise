@@ -1,6 +1,29 @@
 import axios from 'axios';
 
 /**
+ * Normalizes the API base URL to ensure clean, predictable routing.
+ * Ensures the /api/v1 prefix is automatically present even if the environment variable
+ * provides only the origin (e.g. 'https://spemdwise-backend.onrender.com').
+ */
+const resolveBaseUrl = () => {
+  const envUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL;
+  if (!envUrl) {
+    return 'http://localhost:8080/api/v1';
+  }
+  let clean = envUrl.trim().replace(/\/+$/, '');
+  if (!clean.endsWith('/api/v1')) {
+    if (clean.endsWith('/api')) {
+      clean += '/v1';
+    } else {
+      clean += '/api/v1';
+    }
+  }
+  return clean;
+};
+
+export const API_BASE_URL = resolveBaseUrl();
+
+/**
  * SpendWise Centralized API Client
  * 
  * STRICT RULES:
@@ -9,7 +32,7 @@ import axios from 'axios';
  * 2. Never attach Authorization Bearer headers (Session auth, not JWT).
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -18,7 +41,7 @@ const api = axios.create({
   timeout: 15000,
 });
 
-// Response Interceptor: Standardize response unwrapping & error handling
+// Response Interceptor: Standardize response unwrapping & diagnostic error extraction
 api.interceptors.response.use(
   (response) => {
     // Backend wraps success in ApiResponse: { success: true, message: "...", data: { ... } }
@@ -30,14 +53,29 @@ api.interceptors.response.use(
 
     // Handle session expiration or unauthenticated access
     if (status === 401) {
-      // Dispatch a custom event so AuthContext can cleanly handle logout/redirect
       window.dispatchEvent(new CustomEvent('spendwise:unauthorized'));
     }
 
-    // Construct human-readable error
+    // Extract detailed backend message or field validation errors
+    let detailedMessage = errorResponse?.message;
+    if (errorResponse?.validationErrors && Array.isArray(errorResponse.validationErrors) && errorResponse.validationErrors.length > 0) {
+      detailedMessage = errorResponse.validationErrors.join(', ');
+    }
+
+    // Fallback for network issues, connection aborts, or Render cold starts
+    if (!detailedMessage) {
+      if (error.code === 'ERR_NETWORK') {
+        detailedMessage = 'Unable to connect to SpendWise backend. If using Render free tier, the server may take 30-50 seconds to wake up from cold standby. Please retry momentarily.';
+      } else if (error.code === 'ECONNABORTED') {
+        detailedMessage = 'Request timed out after 15 seconds while waiting for backend response.';
+      } else {
+        detailedMessage = error.message || 'An unexpected network error occurred. Please try again.';
+      }
+    }
+
     const normalizedError = {
       status: status || 500,
-      message: errorResponse?.message || error.message || 'Network error occurred. Please try again.',
+      message: detailedMessage,
       validationErrors: errorResponse?.validationErrors || null,
       raw: error,
     };

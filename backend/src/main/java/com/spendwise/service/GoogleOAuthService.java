@@ -67,6 +67,11 @@ public class GoogleOAuthService {
      * Builds the Google OAuth consent URL and attaches CSRF state to user session.
      */
     public String buildAuthorizationUrl(HttpSession session) {
+        if (clientId == null || clientId.isBlank()) {
+            log.warn("Google OAuth client ID is not configured. Redirecting to frontend with helpful error.");
+            return frontendUrl + "/login?error=" + URLEncoder.encode("Google OAuth is not configured yet. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Render environment variables.", StandardCharsets.UTF_8);
+        }
+
         String state = UUID.randomUUID().toString();
         if (session != null) {
             session.setAttribute(OAUTH_STATE_SESSION_KEY, state);

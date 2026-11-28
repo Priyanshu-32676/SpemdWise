@@ -26,7 +26,7 @@ public class OAuthController {
     /**
      * Initiates Google OAuth2 login flow.
      */
-    @GetMapping({"/api/v1/auth/oauth2/google", "/oauth2/authorization/google"})
+    @GetMapping({"/api/v1/auth/oauth2/google", "/auth/oauth2/google", "/oauth2/authorization/google"})
     public void initiateGoogleLogin(HttpServletRequest request, HttpServletResponse response) throws IOException {
         HttpSession session = request.getSession(true);
         String authUrl = googleOAuthService.buildAuthorizationUrl(session);
@@ -36,7 +36,7 @@ public class OAuthController {
     /**
      * Handles Google OAuth2 callback.
      */
-    @GetMapping({"/api/v1/auth/oauth2/callback/google", "/login/oauth2/code/google"})
+    @GetMapping({"/api/v1/auth/oauth2/callback/google", "/auth/oauth2/callback/google", "/login/oauth2/code/google"})
     public RedirectView handleGoogleCallback(
             @RequestParam(required = false) String code,
             @RequestParam(required = false) String state,

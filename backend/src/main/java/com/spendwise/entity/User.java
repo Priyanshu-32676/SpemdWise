@@ -41,7 +41,7 @@ public class User {
     private Role role = Role.ROLE_USER;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "auth_provider", nullable = false, length = 20)
+    @Column(name = "auth_provider", nullable = false, length = 20, columnDefinition = "varchar(20) default 'LOCAL'")
     @Builder.Default
     private AuthProvider authProvider = AuthProvider.LOCAL;
 

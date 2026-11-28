@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Wallet, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { API_BASE_URL } from '../../services/api';
 import { Button, Input, Card, CardContent } from '../../components/ui';
 
 export const Login = () => {
@@ -73,8 +74,7 @@ export const Login = () => {
     setServerError('');
 
     // Backend Google OAuth 2.0 authorization endpoint
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
-    window.location.href = `${apiBaseUrl}/auth/oauth2/google`;
+    window.location.href = `${API_BASE_URL}/auth/oauth2/google`;
   };
 
   return (
