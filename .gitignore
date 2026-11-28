@@ -1,0 +1,63 @@
+# SpendWise Comprehensive .gitignore
+
+# Operating System Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE and Editor Files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+.metadata/
+backend - Copy/
+
+# Node.js / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.cache/
+frontend/coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Java / Spring Boot / Maven
+backend/target/
+backend/*.jar
+backend/*.war
+backend/*.nar
+backend/*.ear
+*.class
+.factorypath
+.apt_generated
+.apt_generated_tests
+
+# Allow Maven Wrapper JAR
+!backend/.mvn/wrapper/maven-wrapper.jar
+
+# Database Data Directories & Local Storage
+.pgdata/
+*.db
+*.sqlite
+
+# Environment Variables & Secrets (CRITICAL SECURITY)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+backend/src/main/resources/application-secret.properties
+backend/src/main/resources/application-local.properties
+
+# Logs & Diagnostics
+logs/
+*.log
+*.pid
