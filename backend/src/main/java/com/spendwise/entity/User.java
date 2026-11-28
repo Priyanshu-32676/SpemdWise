@@ -29,7 +29,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = true, length = 255)
     private String password;
 
     @Column(name = "full_name", nullable = false, length = 100)
@@ -39,6 +39,14 @@ public class User {
     @Column(nullable = false, length = 20)
     @Builder.Default
     private Role role = Role.ROLE_USER;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_provider", nullable = false, length = 20)
+    @Builder.Default
+    private AuthProvider authProvider = AuthProvider.LOCAL;
+
+    @Column(name = "provider_id", length = 100)
+    private String providerId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -52,6 +60,9 @@ public class User {
         this.updatedAt = Instant.now();
         if (this.email != null) {
             this.email = this.email.trim().toLowerCase();
+        }
+        if (this.authProvider == null) {
+            this.authProvider = AuthProvider.LOCAL;
         }
     }
 
